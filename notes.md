@@ -94,7 +94,7 @@ An independent tool for analysing Riichi Mahjong hands, probabilities, and tile 
 
 ### Yaku and hand strategy analyser
 - [x] Identify potential Yaku routes
-- [ ] Calculate Shanten for different strategies
+- [x] Calculate Shanten for different strategies
 - [ ] Compare Ukeire between strategies
 - [ ] Estimate potential hand value
 - [ ] Balance efficiency against value
