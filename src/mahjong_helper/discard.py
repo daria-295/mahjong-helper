@@ -41,7 +41,8 @@ def analyze_discards(hand: Hand, visible_tiles=None) -> list[dict]:
     results.sort(
         key=lambda result: (
             result["shanten"],
-            -result["total_ukeire"]
+            -result["total_ukeire"],
+            -result["distinct_improving_types"]
         )
     )
 
@@ -61,15 +62,15 @@ def evaluate_discard(
 
     candidate.remove_tile(tile, is_red=is_red)
 
-    shanten = calculate_shanten(candidate)
-    ukeire = get_ukeire(candidate, visible_tiles)
+    flexibility = analyze_hand_flexibility(candidate, visible_tiles)
 
     return {
         "discard": tile,
         "is_red": is_red,
-        "shanten": shanten,
-        "ukeire": ukeire,
-        "total_ukeire": sum(ukeire.values())
+        "shanten": flexibility["shanten"],
+        "ukeire": flexibility["improving_tiles"],
+        "total_ukeire": flexibility["total_ukeire"],
+        "distinct_improving_types": flexibility["distinct_improving_types"]
     }
 
 def get_best_discards(hand: Hand, visible_tiles=None) -> list[dict]:
@@ -89,3 +90,14 @@ def get_best_discards(hand: Hand, visible_tiles=None) -> list[dict]:
             and result["total_ukeire"] == best_ukeire
         )
     ]
+
+def analyze_hand_flexibility(hand: Hand, visible_tiles=None) -> dict:
+    if not isinstance(hand, Hand):
+        raise TypeError("hand must be a Hand instance")
+
+    hand.validate_hand_size(is_drawn=False)
+    ukeire= get_ukeire(hand, visible_tiles)
+
+    return {"shanten": calculate_shanten(hand),"improving_tiles": ukeire,
+        "distinct_improving_types": len(ukeire),"total_ukeire": sum(ukeire.values())
+    }

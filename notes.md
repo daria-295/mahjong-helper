@@ -86,14 +86,14 @@ An independent tool for analysing Riichi Mahjong hands, probabilities, and tile 
 
 ## 3. Hand analysis and probability
 ### Hand efficiency analyser
-- [ ] Calculate current Shanten
-- [ ] Identify useful tiles and improvements
-- [ ] Evaluate hand flexibility
-- [ ] Compare possible discards
-- [ ] Recommend best discards
+- [x] Calculate current Shanten
+- [x] Identify useful tiles and improvements
+- [x] Evaluate hand flexibility
+- [x] Compare possible discards
+- [x] Recommend best discards
 
 ### Yaku and hand strategy analyser
-- [ ] Identify potential Yaku routes
+- [x] Identify potential Yaku routes
 - [ ] Calculate Shanten for different strategies
 - [ ] Compare Ukeire between strategies
 - [ ] Estimate potential hand value

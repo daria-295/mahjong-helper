@@ -180,3 +180,90 @@ def test_get_best_discards_does_not_modify_hand():
 
     assert hand.get_hand() == original_tiles
     assert hand.red_fives == original_red_fives
+
+def make_tenpai_hand():
+    hand = Hand()
+
+    tiles = [
+        Tile.M1, Tile.M2, Tile.M3,
+        Tile.M4, Tile.M5, Tile.M6,
+        Tile.P1, Tile.P2, Tile.P3,
+        Tile.S1, Tile.S2, Tile.S3,
+        Tile.EAST
+    ]
+
+    for tile in tiles:
+        hand.add_tile(tile)
+
+    return hand
+
+def test_hand_flexibility_returns_expected_fields():
+    from mahjong_helper.discard import analyze_hand_flexibility
+
+    result = analyze_hand_flexibility(make_tenpai_hand())
+
+    assert "shanten" in result
+    assert "improving_tiles" in result
+    assert "distinct_improving_types" in result
+    assert "total_ukeire" in result
+
+def test_hand_flexibility_counts_distinct_tile_types():
+    from mahjong_helper.discard import analyze_hand_flexibility
+
+    result = analyze_hand_flexibility(make_tenpai_hand())
+
+    assert result["distinct_improving_types"] == len(
+        result["improving_tiles"]
+    )
+
+def test_hand_flexibility_counts_total_ukeire():
+    from mahjong_helper.discard import analyze_hand_flexibility
+
+    result = analyze_hand_flexibility(make_tenpai_hand())
+
+    assert result["total_ukeire"] == sum(
+        result["improving_tiles"].values()
+    )
+
+def test_hand_flexibility_accounts_for_visible_tiles():
+    from mahjong_helper.discard import analyze_hand_flexibility
+
+    hand = make_tenpai_hand()
+
+    without_visible = analyze_hand_flexibility(hand)
+    with_visible = analyze_hand_flexibility(
+        hand, [Tile.EAST, Tile.EAST]
+    )
+
+    assert with_visible["total_ukeire"] < without_visible["total_ukeire"]
+
+def test_hand_flexibility_rejects_wrong_hand_size():
+    from mahjong_helper.discard import analyze_hand_flexibility
+
+    hand = make_tenpai_hand()
+    hand.add_tile(Tile.EAST)
+
+    with pytest.raises(ValueError):
+        analyze_hand_flexibility(hand)
+
+def test_hand_flexibility_does_not_modify_hand():
+    from mahjong_helper.discard import analyze_hand_flexibility
+
+    hand = make_tenpai_hand()
+    original = hand.get_hand()
+
+    analyze_hand_flexibility(hand)
+
+    assert hand.get_hand() == original
+
+def test_discard_analysis_includes_flexibility():
+    hand = make_tenpai_hand()
+    hand.add_tile(Tile.EAST)
+
+    results = analyze_discards(hand)
+
+    assert results
+    assert all(
+        "distinct_improving_types" in result
+        for result in results
+    )
