@@ -78,8 +78,8 @@ An independent tool for analysing Riichi Mahjong hands, probabilities, and tile 
 - [ ] Full edge-case verification and double Yakuman variants
 
 ### Hand scoring
-- [ ] Calculate Han and Fu
-- [ ] Calculate Dora, Ura Dora, Aka Dora and Kan Dora
+- [x] Calculate Han and Fu
+- [x] Calculate Dora, Ura Dora, Aka Dora and Kan Dora
 - [ ] Calculate final hand value
 - [ ] Dealer/non-dealer scoring
 - [ ] Mangan, Haneman, Baiman, Sanbaiman and Yakuman
@@ -101,11 +101,11 @@ An independent tool for analysing Riichi Mahjong hands, probabilities, and tile 
 - [ ] Recommend promising strategies
 
 ### Probability calculator
-- [ ] Calculate tile drawing probabilities
-- [ ] Estimate useful draws within N turns
-- [ ] Estimate probability of reaching Tenpai
-- [ ] Estimate probability of completing a hand or Yaku
-- [ ] Simulate possible outcomes
+- [x] Calculate tile drawing probabilities
+- [x] Estimate useful draws within N turns
+- [x] Estimate probability of reaching Tenpai
+- [x] Estimate probability of completing a hand or Yaku
+- [x] Simulate possible outcomes
 
 ## 4. AI strategy and training
 - [ ] Implement efficiency-focused strategy

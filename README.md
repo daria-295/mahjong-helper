@@ -90,14 +90,11 @@ The core Mahjong analysis engine is under development, with the following functi
 - Train and evaluate AI models using PyTorch.
 
 ### 5. Computer Vision and Game Recognition
-- Capture the Mahjong game window using MSS.
 - Process screenshots using OpenCV.
 - Detect and crop individual tiles.
 - Create a dataset of Mahjong tile images.
 - Train a PyTorch neural network to recognise tiles.
 - Recognise all 34 tile types and Red Fives.
-- Detect opponent discards and declared melds.
-- Track visible tiles during a game.
 
 ### 6. PySide6 Desktop GUI
 - Create a desktop application.
@@ -199,14 +196,12 @@ The core Mahjong analysis engine is under development, with the following functi
 - [ ] Evaluate AI against baseline strategies
 
 ### 5. Computer Vision and Game Recognition
-- [ ] Capture game using MSS
 - [ ] Process screenshots using OpenCV
 - [ ] Detect and crop individual tiles
 - [ ] Create tile image dataset
 - [ ] Train PyTorch tile recognition model
 - [ ] Recognise all 34 tiles and Red Fives
 - [ ] Detect opponent discards and melds
-- [ ] Track visible tiles during a game
 
 ### 6. PySide6 GUI
 - [ ] Create desktop application
@@ -235,7 +230,6 @@ The project is being developed in Python, with the following libraries planned:
 
 | Library | Purpose |
 |---|---|
-| **mss** | Capture the Mahjong game window or a specific screen region without capturing the entire desktop. |
 | **OpenCV** | Process screenshots, crop tiles, detect tile positions, compare images and support tile recognition. |
 | **NumPy** | Represent tile and image data, calculate probabilities and perform simulations. |
 | **PyTorch** | Train a neural network to recognise Mahjong tiles. |
