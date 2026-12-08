@@ -340,3 +340,280 @@ def calculate_fu(
     fu = max(fu, 30) if hand.is_open else fu
 
     return ((fu + 9) // 10) * 10
+
+
+def calculate_basic_points(han: int, fu: int) -> int:
+    #base points(from Han+Fu) before dealer/non-dealer payment multipliers
+
+    if isinstance(han, bool) or not isinstance(han, int):
+        raise TypeError("han must be an integer")
+
+    if isinstance(fu, bool) or not isinstance(fu, int):
+        raise TypeError("fu must be an integer")
+
+    if han < 1:
+        raise ValueError("han must be at least 1")
+
+    if fu < 20:
+        raise ValueError("fu must be at least 20")
+
+    # Counted Yakuman
+    if han >= 13:
+        return 8000
+
+    # Sanbaiman
+    if han >= 11:
+        return 6000
+
+    # Baiman
+    if han >= 8:
+        return 4000
+
+    # Haneman
+    if han >= 6:
+        return 3000
+
+    # Calculate ordinary basic points.
+    basic_points = fu * (2 ** (han + 2))
+
+    # Mangan limit
+    return min(basic_points, 2000)
+
+def _round_up_to_100(points: int) -> int:
+    return ((points + 99) // 100) * 100
+
+def calculate_ron_payment(
+    basic_points: int,
+    is_dealer: bool,
+    honba: int = 0,
+) -> int:
+    if isinstance(basic_points, bool) or not isinstance(basic_points, int):
+        raise TypeError("basic_points must be an integer")
+
+    if basic_points <= 0:
+        raise ValueError("basic_points must be positive")
+
+    if not isinstance(is_dealer, bool):
+        raise TypeError("is_dealer must be a boolean")
+
+    if isinstance(honba, bool) or not isinstance(honba, int):
+        raise TypeError("honba must be an integer")
+
+    if honba < 0:
+        raise ValueError("honba cannot be negative")
+
+    multiplier = 6 if is_dealer else 4
+    base_payment = _round_up_to_100(basic_points * multiplier)
+
+    return base_payment + (300 * honba)
+
+def calculate_tsumo_payments(
+    basic_points: int,
+    is_dealer: bool,
+    honba: int = 0,
+) -> dict:
+    if isinstance(basic_points, bool) or not isinstance(basic_points, int):
+        raise TypeError("basic_points must be an integer")
+
+    if basic_points <= 0:
+        raise ValueError("basic_points must be positive")
+
+    if not isinstance(is_dealer, bool):
+        raise TypeError("is_dealer must be a boolean")
+
+    if isinstance(honba, bool) or not isinstance(honba, int):
+        raise TypeError("honba must be an integer")
+
+    if honba < 0:
+        raise ValueError("honba cannot be negative")
+
+    honba_payment = 100 * honba
+
+    if is_dealer:
+        dealer_payment = 0
+        non_dealer_payment = (
+            _round_up_to_100(basic_points * 2) + honba_payment
+        )
+        total = non_dealer_payment * 3
+
+    else:
+        dealer_payment = (
+            _round_up_to_100(basic_points * 2) + honba_payment
+        )
+        non_dealer_payment = (
+            _round_up_to_100(basic_points) + honba_payment
+        )
+        total = dealer_payment + (non_dealer_payment * 2)
+
+    return {
+        "dealer": dealer_payment,
+        "non_dealer": non_dealer_payment,
+        "total": total,
+    }
+
+def calculate_riichi_stick_bonus(riichi_sticks: int) -> int:
+    if isinstance(riichi_sticks, bool) or not isinstance(riichi_sticks, int):
+        raise TypeError("riichi_sticks must be an integer")
+
+    if riichi_sticks < 0:
+        raise ValueError("riichi_sticks cannot be negative")
+
+    return riichi_sticks * 1000
+
+_YAKUMAN_VALUES = {
+    Yaku.SUUANKOU,
+    Yaku.SUUKANTSU,
+    Yaku.RYUUIISOU,
+    Yaku.CHUUREN_POUTOU,
+    Yaku.KOKUSHI_MUSOU,
+    Yaku.DAISANGEN,
+    Yaku.SHOUSUUSHI,
+    Yaku.TSUUIISOU,
+    Yaku.CHINROUTOU,
+    Yaku.DAISUUSHI,
+    Yaku.TENHOU,
+    Yaku.CHIIHOU,
+}
+
+def calculate_yakuman_multiplier(
+    yaku: Iterable[Yaku],
+    double_yakuman: Iterable[Yaku] = (),
+) -> int:
+    if isinstance(yaku, (str, bytes)):
+        raise TypeError("yaku must be an iterable of Yaku values")
+
+    if isinstance(double_yakuman, (str, bytes)):
+        raise TypeError("double_yakuman must be an iterable of Yaku values")
+
+    try:
+        yaku = set(yaku)
+        double_yakuman = set(double_yakuman)
+    except TypeError:
+        raise TypeError("Yakuman arguments must be iterable")
+
+    if not all(isinstance(item, Yaku) for item in yaku):
+        raise TypeError("All yaku entries must be Yaku values")
+
+    if not all(isinstance(item, Yaku) for item in double_yakuman):
+        raise TypeError("All double_yakuman entries must be Yaku values")
+
+    natural_yakuman = yaku & _YAKUMAN_VALUES
+
+    if not double_yakuman <= _YAKUMAN_VALUES:
+        raise ValueError("double_yakuman contains a non-Yakuman value")
+
+    return sum(
+        2 if item in double_yakuman else 1
+        for item in natural_yakuman
+    )
+
+def calculate_yakuman_basic_points(yakuman_multiplier: int = 1) -> int:
+    if isinstance(yakuman_multiplier, bool) or not isinstance(
+        yakuman_multiplier, int
+    ):
+        raise TypeError("yakuman_multiplier must be an integer")
+
+    if yakuman_multiplier < 1:
+        raise ValueError("yakuman_multiplier must be at least 1")
+
+    return 8000 * yakuman_multiplier
+
+
+def calculate_hand_score(
+    hand,
+    decomposition,
+    win_method: WinMethod,
+    winning_tile: Tile,
+    is_dealer: bool,
+    seat_wind: Tile,
+    round_wind: Tile,
+    yaku: Iterable[Yaku],
+    double_yakuman: Iterable[Yaku] = (),
+    winning_group=None,
+    dora_indicators: Iterable[Tile] = (),
+    ura_dora_indicators: Iterable[Tile] = (),
+    honba: int = 0,
+    riichi_sticks: int = 0,
+) -> dict:
+    if win_method not in (WinMethod.RON, WinMethod.TSUMO):
+        raise ValueError("Invalid win method")
+
+    yaku = tuple(yaku)
+
+    yakuman_multiplier = calculate_yakuman_multiplier(
+        yaku,
+        double_yakuman,
+    )
+    if yakuman_multiplier > 0:
+        basic_points = calculate_yakuman_basic_points(
+            yakuman_multiplier
+        )
+
+        han = None
+        fu = None
+        bonus_han = 0
+
+    else:
+        han = calculate_han(yaku, hand.is_open)
+
+        has_riichi = (
+            Yaku.RIICHI in yaku
+            or Yaku.DOUBLE_RIICHI in yaku
+        )
+
+        bonus_han = calculate_bonus_han(
+            hand,
+            dora_indicators=dora_indicators,
+            ura_dora_indicators=(
+                ura_dora_indicators if has_riichi else ()
+            ),
+        )
+
+        total_han = han + bonus_han
+
+        fu = calculate_fu(
+            hand,
+            decomposition,
+            win_method,
+            winning_tile,
+            seat_wind,
+            round_wind,
+            yaku=yaku,
+            winning_group=winning_group,
+        )
+
+        basic_points = calculate_basic_points(total_han, fu)
+
+        if total_han >= 13:
+            yakuman_multiplier = 1
+
+        han = total_han
+
+    if win_method == WinMethod.RON:
+        payments = calculate_ron_payment(
+            basic_points,
+            is_dealer,
+            honba,
+        )
+        total_payment = payments
+
+    else:
+        payments = calculate_tsumo_payments(
+            basic_points,
+            is_dealer,
+            honba,
+        )
+        total_payment = payments["total"]
+
+    riichi_bonus = calculate_riichi_stick_bonus(riichi_sticks)
+
+    return {
+        "han": han,
+        "fu": fu,
+        "bonus_han": bonus_han,
+        "yakuman_multiplier": yakuman_multiplier,
+        "basic_points": basic_points,
+        "payments": payments,
+        "riichi_stick_bonus": riichi_bonus,
+        "winner_total": total_payment + riichi_bonus,
+    }
